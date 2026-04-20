@@ -1,11 +1,8 @@
-# VBA_HR_Reporting_Pipeline
-Engineered an automated Excel/VBA reporting pipeline that replaced ad-hoc spreadsheet work with structured, and one-click dashboards covering 50K+ employee records — reducing manual reporting time by ~40%.
 # 📊 HR Analytics Dashboard (Excel VBA + SQL)
 
 ## 🔹 Project Overview
 
-This project focuses on building an automated HR analytics solution using Excel VBA and SQL to streamline reporting and generate actionable insights from employee data. The system processes large-scale HR datasets (~50,000 records) and produces dynamic dashboards for key HR metrics such as attrition, performance, and workforce distribution.
-
+This project focuses on building an automated HR analytics solution using Excel VBA and SQL to streamline reporting and generate actionable insights from employee data.Engineered an automated Excel/VBA reporting pipeline that replaced ad-hoc spreadsheet work with structured, and one-click dashboards covering 50K+ employee records — reducing manual reporting time by ~40%.
 ---
 
 ## 🔹 Objectives
