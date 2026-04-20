@@ -1,0 +1,100 @@
+' VBA Code
+
+Sub Generate_HR_Dashboard()
+
+    Dim wsData As Worksheet, wsDash As Worksheet
+    Dim lastRow As Long
+    Dim dictDept As Object
+    Dim i As Long
+    Dim dept As String
+    Dim totalEmp As Long, exitedEmp As Long
+    
+    Set wsData = ThisWorkbook.Sheets("HR_Data")
+    
+    ' Delete old dashboard if exists
+    On Error Resume Next
+    Application.DisplayAlerts = False
+    Sheets("Dashboard").Delete
+    Application.DisplayAlerts = True
+    On Error GoTo 0
+    
+    ' Create new dashboard sheet
+    Set wsDash = ThisWorkbook.Sheets.Add
+    wsDash.Name = "Dashboard"
+    
+    lastRow = wsData.Cells(wsData.Rows.Count, 1).End(xlUp).Row
+    
+    Set dictDept = CreateObject("Scripting.Dictionary")
+    
+    totalEmp = 0
+    exitedEmp = 0
+    
+    ' Loop through data
+    For i = 2 To lastRow
+        
+        dept = wsData.Cells(i, 2).Value
+        
+        ' Count total employees
+        totalEmp = totalEmp + 1
+        
+        ' Count exits
+        If wsData.Cells(i, 4).Value = "Exited" Then
+            exitedEmp = exitedEmp + 1
+        End If
+        
+        ' Department-wise count
+        If dictDept.exists(dept) Then
+            dictDept(dept) = dictDept(dept) + 1
+        Else
+            dictDept.Add dept, 1
+        End If
+        
+    Next i
+    
+    ' ======================
+    ' DASHBOARD OUTPUT
+    ' ======================
+    
+    wsDash.Range("A1").Value = "HR DASHBOARD"
+    
+    wsDash.Range("A3").Value = "Total Employees"
+    wsDash.Range("B3").Value = totalEmp
+    
+    wsDash.Range("A4").Value = "Exited Employees"
+    wsDash.Range("B4").Value = exitedEmp
+    
+    wsDash.Range("A5").Value = "Attrition Rate"
+    wsDash.Range("B5").Value = Format((exitedEmp / totalEmp) * 100, "0.00") & "%"
+    
+    ' Department breakdown
+    wsDash.Range("A7").Value = "Department"
+    wsDash.Range("B7").Value = "Employee Count"
+    
+    Dim rowOut As Integer
+    rowOut = 8
+    
+    Dim key As Variant
+    For Each key In dictDept.Keys
+        wsDash.Cells(rowOut, 1).Value = key
+        wsDash.Cells(rowOut, 2).Value = dictDept(key)
+        rowOut = rowOut + 1
+    Next key
+    
+    ' ======================
+    ' CREATE CHART
+    ' ======================
+    
+    Dim chartObj As ChartObject
+    
+    Set chartObj = wsDash.ChartObjects.Add(Left:=300, Width:=400, Top:=50, Height:=250)
+    
+    With chartObj.Chart
+        .SetSourceData Source:=wsDash.Range("A7:B" & rowOut - 1)
+        .ChartType = xlColumnClustered
+        .HasTitle = True
+        .ChartTitle.Text = "Employees by Department"
+    End With
+    
+    MsgBox "Dashboard Generated Successfully!", vbInformation
+
+End Sub
